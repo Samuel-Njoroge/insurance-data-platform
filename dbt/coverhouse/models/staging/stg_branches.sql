@@ -16,4 +16,4 @@ SELECT
     state,
     zip_code,
     active
-FROM raw.branches
+FROM raw.raw_branches

@@ -22,4 +22,4 @@ SELECT
     state,
     zip_code,
     active 
-FROM raw.customers
+FROM raw.raw_customers

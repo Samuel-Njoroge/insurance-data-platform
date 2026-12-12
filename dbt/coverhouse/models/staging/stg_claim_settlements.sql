@@ -1,6 +1,7 @@
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        unique_key='claim_settlement_id'
     )
 }}
 
@@ -18,4 +19,4 @@ SELECT
     approved_by,
     status,
     active
-FROM raw.claim_settlements
+FROM raw.raw_claim_settlements

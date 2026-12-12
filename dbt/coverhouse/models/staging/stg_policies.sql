@@ -22,4 +22,4 @@ SELECT
     status,
     sum_assured,
     active
-FROM raw.policies
+FROM raw.raw_policies

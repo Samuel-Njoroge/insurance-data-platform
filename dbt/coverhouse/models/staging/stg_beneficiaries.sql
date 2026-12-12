@@ -16,4 +16,4 @@ SELECT
     email,
     phone_number,
     active
-FROM raw.beneficiaries
+FROM raw.raw_beneficiaries

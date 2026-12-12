@@ -21,4 +21,4 @@ SELECT
     manager_id,
     department_id,
     active
-FROM raw.agents
+FROM raw.raw_agents

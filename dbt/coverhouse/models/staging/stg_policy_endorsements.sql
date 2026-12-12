@@ -18,4 +18,4 @@ SELECT
     premium_adjustment,
     approved_by,
     active
-FROM raw.policy_endorsements
+FROM raw.raw_policy_endorsements

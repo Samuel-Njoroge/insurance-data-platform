@@ -1,6 +1,7 @@
 {{
     config(
-        materialized='incremenental'
+        materialized='incremental',
+        unique_key='payment_id'
     )
 }}
 
@@ -17,4 +18,4 @@ SELECT
     method,
     reference,
     active
-FROM raw.payments
+FROM raw.raw_payments

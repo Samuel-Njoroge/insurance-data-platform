@@ -1,6 +1,7 @@
 {{
     config(
-        materialized='inceremental'
+        materialized='incremental',
+        unique_key='claim_id'
     )
 }}
 
@@ -21,4 +22,4 @@ SELECT
     cause_of_loss,
     status,
     active
-FROM raw.claims
+FROM raw.raw_claims
