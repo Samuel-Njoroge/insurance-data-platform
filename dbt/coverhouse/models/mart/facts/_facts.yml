@@ -1,0 +1,280 @@
+version: 2
+
+models:
+  - name: fct_policies
+    description: One row per policy.
+    columns:
+      - name: policy_id
+        tests:
+          - unique
+          - not_null
+      - name: policy_number
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: agent_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_id
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
+      - name: beneficiary_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_beneficiaries')
+                field: beneficiary_id
+
+  - name: fct_claims
+    description: One row per claim.
+    columns:
+      - name: claim_id
+        tests:
+          - unique
+          - not_null
+      - name: policy_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_policies')
+                field: policy_id
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: agent_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_id
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
+      - name: beneficiary_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_beneficiaries')
+                field: beneficiary_id
+
+  - name: fct_claim_settlements
+    description: One row per claim settlement.
+    columns:
+      - name: claim_settlement_id
+        tests:
+          - unique
+          - not_null
+      - name: claim_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_claims')
+                field: claim_id
+      - name: policy_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_policies')
+                field: policy_id
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: agent_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_id
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
+      - name: beneficiary_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_beneficiaries')
+                field: beneficiary_id
+
+  - name: fct_payments
+    description: One row per payment.
+    columns:
+      - name: payment_id
+        tests:
+          - unique
+          - not_null
+      - name: policy_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_policies')
+                field: policy_id
+      - name: claim_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('fct_claims')
+                field: claim_id
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: agent_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_id
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
+
+  - name: fct_policy_endorsements
+    description: One row per policy endorsement.
+    columns:
+      - name: policy_endorsement_id
+        tests:
+          - unique
+          - not_null
+      - name: policy_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_policies')
+                field: policy_id
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: agent_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_id
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
+
+  - name: fct_finance
+    description: Monthly finance summary, one row per branch and month. Uniqueness is enforced by tests/assert_fct_finance_unique_branch_month.sql.
+    columns:
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
+      - name: period_month
+        tests:
+          - not_null
+
+  - name: fct_sales
+    description: Sales summary, one row per agent and branch. Uniqueness is enforced by tests/assert_fct_sales_unique_agent_branch.sql.
+    columns:
+      - name: agent_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_id
+      - name: branch_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id
