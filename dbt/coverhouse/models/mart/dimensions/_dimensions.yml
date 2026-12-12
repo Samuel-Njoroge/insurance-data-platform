@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_agents
+    description: One row per agent.
+    columns:
+      - name: agent_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_beneficiaries
+    description: One row per beneficiary.
+    columns:
+      - name: beneficiary_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_branches
+    description: One row per branch.
+    columns:
+      - name: branch_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_customers
+    description: One row per customer. Policy, claim and payment totals come from the fact tables.
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_products
+    description: One row per product.
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+      - name: product_type
+        tests:
+          - unique
+          - not_null
