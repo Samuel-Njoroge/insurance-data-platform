@@ -22,4 +22,4 @@ SELECT
     status,
     sum_assured,
     active
-FROM raw.raw_policies
+FROM {{ source('raw', 'raw_policies') }}

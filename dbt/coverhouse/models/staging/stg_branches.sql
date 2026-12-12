@@ -16,4 +16,4 @@ SELECT
     state,
     zip_code,
     active
-FROM raw.raw_branches
+FROM {{ source('raw', 'raw_branches') }}

@@ -18,4 +18,4 @@ SELECT
     method,
     reference,
     active
-FROM raw.raw_payments
+FROM {{ source('raw', 'raw_payments') }}

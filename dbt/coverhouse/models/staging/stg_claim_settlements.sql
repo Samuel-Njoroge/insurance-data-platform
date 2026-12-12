@@ -19,4 +19,4 @@ SELECT
     approved_by,
     status,
     active
-FROM raw.raw_claim_settlements
+FROM {{ source('raw', 'raw_claim_settlements') }}

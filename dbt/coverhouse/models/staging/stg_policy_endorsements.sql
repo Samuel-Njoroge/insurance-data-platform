@@ -18,4 +18,4 @@ SELECT
     premium_adjustment,
     approved_by,
     active
-FROM raw.raw_policy_endorsements
+FROM {{ source('raw', 'raw_policy_endorsements') }}

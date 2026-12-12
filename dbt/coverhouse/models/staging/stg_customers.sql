@@ -22,4 +22,4 @@ SELECT
     state,
     zip_code,
     active 
-FROM raw.raw_customers
+FROM {{ source('raw', 'raw_customers') }}

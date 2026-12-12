@@ -22,4 +22,4 @@ SELECT
     cause_of_loss,
     status,
     active
-FROM raw.raw_claims
+FROM {{ source('raw', 'raw_claims') }}

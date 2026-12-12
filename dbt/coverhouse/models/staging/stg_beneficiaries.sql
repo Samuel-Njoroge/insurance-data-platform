@@ -16,4 +16,4 @@ SELECT
     email,
     phone_number,
     active
-FROM raw.raw_beneficiaries
+FROM {{ source('raw', 'raw_beneficiaries') }}

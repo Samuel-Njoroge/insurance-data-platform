@@ -21,4 +21,4 @@ SELECT
     manager_id,
     department_id,
     active
-FROM raw.raw_agents
+FROM {{ source('raw', 'raw_agents') }}
