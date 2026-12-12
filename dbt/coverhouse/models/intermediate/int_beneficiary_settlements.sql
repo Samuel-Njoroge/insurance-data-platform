@@ -32,7 +32,7 @@ beneficiaries AS (
 SELECT
     stl.claim_settlement_id,
     stl.claim_id,
-    cls.policy_id,
+    cl.policy_id,
     cl.beneficiary_id,
     bn.beneficiary_name,
     bn.email AS beneficiary_email,
