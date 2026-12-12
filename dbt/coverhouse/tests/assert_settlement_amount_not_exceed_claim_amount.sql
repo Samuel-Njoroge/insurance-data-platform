@@ -1,6 +1,7 @@
 {{
     config(
-        severity='error'
+        severity='error',
+        meta={'dagster': {'ref': {'name': 'stg_claim_settlements'}}}
     )
 }}
 
