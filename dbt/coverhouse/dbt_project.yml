@@ -21,4 +21,9 @@ clean-targets:
 models:
   coverhouse:
     staging:
+      +schema: staging
       +materialized: incremental
+    intermediate:
+      +schema: intermediate
+    mart:
+      +schema: mart

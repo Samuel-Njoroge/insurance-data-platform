@@ -13,9 +13,27 @@ cd dbt/coverhouse
 dbt debug
 ```
 
-Configure a `coverhouse` profile in your dbt `profiles.yml` before running
-the project. The `version` field in `dbt_project.yml` is the Coverhouse
-project version; `require-dbt-version` constrains the dbt engine version.
+The default connection is DuckDB, configured in `profiles.yml` in this folder.
+It reads and writes `dev.duckdb`. Run dbt from `dbt/coverhouse` so that both
+files are found. DuckDB allows one writer at a time, so close other programs
+that have `dev.duckdb` open (DBeaver, for example) before running dbt.
+
+Each layer has its own schema: `raw` (tables prefixed `raw_`), `staging`,
+`intermediate` and `mart`. The model schemas are set per folder in
+`dbt_project.yml`. Inside `mart`, models are split into `dimensions` (`dim_`)
+and `facts` (`fct_`).
+
+Load the raw CSV files into the `raw` schema before the first build, and again
+whenever the files change. From the repository root:
+
+```bash
+python ingestion/load_raw.py
+cd dbt/coverhouse
+dbt build
+```
+
+The `version` field in `dbt_project.yml` is the Coverhouse project version;
+`require-dbt-version` constrains the dbt engine version.
 
 ### Using the starter project
 
