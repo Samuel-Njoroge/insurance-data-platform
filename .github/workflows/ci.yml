@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Load, build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      # Build from the CSV files in the repository, never from a committed database.
+      - name: Load the raw tables with dlt
+        run: |
+          rm -f dbt/coverhouse/dev.duckdb
+          python dlt/pipeline.py
+
+      - name: Build and test the dbt models
+        working-directory: dbt/coverhouse
+        run: dbt build
+
+      - name: Check the Dagster definitions
+        working-directory: dagster/coverflow
+        run: dg check defs
+
+      - name: Run the Dagster tests
+        working-directory: dagster/coverflow
+        run: pytest
+
+      - name: Publish the marts for Superset
+        working-directory: dagster/coverflow
+        run: dg launch --job publish_marts
+
+      - name: Check the Superset datasets against the published marts
+        run: python superset/check_datasets.py
+
+  superset:
+    name: Import the Superset dashboards
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: superset
+    env:
+      SUPERSET_SECRET_KEY: only-for-ci
+      SUPERSET_CONFIG_PATH: ${{ github.workspace }}/superset/superset_config.py
+      FLASK_APP: superset.app:create_app()
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            superset/requirements.txt
+            superset/constraints.txt
+
+      # Superset has its own environment, as superset/start.sh does, because its
+      # packages conflict with the root requirements.
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Import the assets into an empty Superset
+        run: |
+          mkdir -p data
+          .venv/bin/superset db upgrade
+          .venv/bin/superset import-directory --overwrite assets
+
+      - name: Check that every asset was imported
+        run: |
+          .venv/bin/python - <<'EOF'
+          import sqlite3, sys
+          db = sqlite3.connect("data/superset.db")
+          counts = {table: db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                    for table in ("dbs", "tables", "slices", "dashboards")}
+          print(counts)
+          sys.exit(0 if all(counts.values()) else 1)
+          EOF
