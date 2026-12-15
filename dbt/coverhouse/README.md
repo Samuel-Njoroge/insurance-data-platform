@@ -27,7 +27,7 @@ Load the raw CSV files into the `raw` schema before the first build, and again
 whenever the files change. From the repository root:
 
 ```bash
-python ingestion/load_raw.py
+python dlt/pipeline.py
 cd dbt/coverhouse
 dbt build
 ```
