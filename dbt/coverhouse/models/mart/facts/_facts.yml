@@ -278,3 +278,7 @@ models:
               arguments:
                 to: ref('dim_branches')
                 field: branch_id
+      - name: estimated_commission
+        description: >
+          Premium sold multiplied by the agent's commission percentage. It can't exceed
+          the premium sold, which tests/assert_fct_sales_commission_not_exceed_premium.sql checks.

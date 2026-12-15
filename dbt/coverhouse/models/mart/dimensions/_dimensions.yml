@@ -8,6 +8,8 @@ models:
         tests:
           - unique
           - not_null
+      - name: commission_pct
+        description: Commission as a percentage of premium. 7.5 means 7.5%.
 
   - name: dim_beneficiaries
     description: One row per beneficiary.
