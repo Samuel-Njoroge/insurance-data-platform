@@ -59,7 +59,7 @@ This platform centralizes, transforms, validates, and exposes trusted analytics 
 
 | Layer | Technology | Purpose |
 |--------|------------|---------|
-| Ingestion | Airbyte | Data ingestion |
+| Ingestion | dlt | Data ingestion |
 | Orchestration | Dagster | Pipeline scheduling and orchestration |
 | Transformation | dbt | SQL-based data transformation |
 | Data Quality | Great Expectations | Data validation and testing |
@@ -167,12 +167,9 @@ Business-facing tables optimized for analytics.
 Examples:
 
 ```
-mart_policy
-mart_claim
-mart_customer
-mart_underwriting
-mart_sales
-mart_finance
+dim_customers, dim_products, dim_agents, dim_branches, dim_beneficiaries
+fct_policies, fct_claims, fct_claim_settlements, fct_payments,
+fct_policy_endorsements, fct_finance, fct_sales
 ```
 
 
@@ -350,26 +347,18 @@ Example services:
 
 ## CI/CD
 
-Recommended pipeline:
+GitHub Actions runs [.github/workflows/ci.yml](.github/workflows/ci.yml) on every
+pull request and every push to `main`. It builds the whole platform from the CSV files
+in `ingestion/data/raw`, in a new database:
 
-```
-Git Push
-     │
-     ▼
-Run Tests
-     │
-     ▼
-dbt Build
-     │
-     ▼
-Great Expectations
-     │
-     ▼
-Deploy Dagster
-     │
-     ▼
-Refresh Superset
-```
+1. Loads the raw tables with dlt.
+2. Builds and tests every dbt model.
+3. Checks the Dagster definitions and runs the Dagster tests.
+4. Runs the `publish_marts` job, then checks every Superset dataset against its output.
+5. Imports the Superset dashboards into an empty Superset, in a separate job.
+
+A failure in any step fails the check. To check dataset changes on your own machine,
+run `python superset/check_datasets.py` after `publish_marts`.
 
 
 ## Future Enhancements
@@ -411,8 +400,10 @@ dbt build
 ## Start Dagster
 
 ```bash
-dagster dev
+dagster/start.sh
 ```
+
+See [dagster/README.md](dagster/README.md).
 
 ## Run Great Expectations
 
@@ -423,8 +414,10 @@ great_expectations checkpoint run insurance_checkpoint
 ## Launch Apache Superset
 
 ```bash
-superset run -p 8088
+superset/start.sh
 ```
+
+See [superset/README.md](superset/README.md).
 
 
 ## Key Benefits

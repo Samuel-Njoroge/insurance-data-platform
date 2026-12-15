@@ -219,16 +219,30 @@ Table: policy_endorsement
 
 ## 5. Gold Layer Marts
 
-- mart_policy
-  - Policy counts, active policies, renewals, lapses, premium trends
-- mart_claim
-  - Claims frequency, loss ratio, average settlement time, severity by product or region
-- mart_customer
-  - Customer growth, retention, segments, and policy penetration
-- mart_finance
-  - Gross written premium, earned premium, incurred claims, combined ratio
-- mart_sales
-  - Premium by agent, commission, branch performance, conversion rates
+The `mart` schema is a star schema. Facts join to dimensions on the source
+business keys (for example `customer_id`), not on surrogate keys.
+
+Dimensions (`models/mart/dimensions`):
+
+| Table | One row per |
+|---|---|
+| dim_customers | Customer |
+| dim_products | Product |
+| dim_agents | Agent |
+| dim_branches | Branch |
+| dim_beneficiaries | Beneficiary |
+
+Facts (`models/mart/facts`):
+
+| Table | One row per | Used for |
+|---|---|---|
+| fct_policies | Policy | Policy counts, active policies, premium trends |
+| fct_claims | Claim | Claims frequency, severity, settlement time |
+| fct_claim_settlements | Claim settlement | Amounts paid, settlement methods |
+| fct_payments | Payment | Premium received, payment methods |
+| fct_policy_endorsements | Policy endorsement | Policy changes and premium adjustments |
+| fct_finance | Branch and month | Gross written premium, incurred claims, loss ratio |
+| fct_sales | Agent and branch | Premium by agent, commission, branch performance |
 
 ## 6. Data Quality Rules
 
