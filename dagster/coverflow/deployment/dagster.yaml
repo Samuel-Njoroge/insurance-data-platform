@@ -1,0 +1,4 @@
+# DuckDB allows one writing process at a time, so runs wait for each other.
+concurrency:
+  runs:
+    max_concurrent_runs: 1
