@@ -1,0 +1,17 @@
+database_name: Coverhouse marts
+sqlalchemy_uri: duckdb:///data/marts.duckdb
+cache_timeout: null
+expose_in_sqllab: true
+allow_run_async: false
+allow_ctas: false
+allow_cvas: false
+allow_dml: false
+extra:
+  engine_params:
+    connect_args:
+      read_only: true
+  metadata_params: {}
+  metadata_cache_timeout: {}
+  schemas_allowed_for_file_upload: []
+uuid: 1f2bef08-d2bc-5082-9d91-d4bd9122f3ac
+version: 1.0.0

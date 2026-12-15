@@ -1,0 +1,25 @@
+slice_name: Active policies
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  viz_type: big_number_total
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: issue_date
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  metric: active_policies
+  subtitle: Policies with status Active
+  header_font_size: 0.4
+  subtitle_font_size: 0.2
+  y_axis_format: ',d'
+  time_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: 4bf295bc-a956-5e70-9a77-8dcdae9815d4
+version: 1.0.0
+dataset_uuid: 4a20b35f-fbc2-54ec-b944-e2a59a861d40

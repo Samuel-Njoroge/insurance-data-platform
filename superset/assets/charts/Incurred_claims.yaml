@@ -1,0 +1,28 @@
+slice_name: Incurred claims
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  viz_type: big_number_total
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: period_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  metric: incurred_claims
+  subtitle: Total amount claimed
+  header_font_size: 0.4
+  subtitle_font_size: 0.2
+  y_axis_format: .3s
+  time_format: smart_date
+  currency_format:
+    symbol: KES
+    symbolPosition: prefix
+query_context: null
+cache_timeout: null
+uuid: 81b74178-b093-5867-af96-642cfb458981
+version: 1.0.0
+dataset_uuid: 216d1935-ae6c-5061-b2ab-5aa282a9ea78

@@ -1,0 +1,174 @@
+table_name: finance_by_branch
+main_dttm_col: period_month
+description: Premium and claims per branch and month, from fct_finance.
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: mart
+sql: |
+  SELECT
+      f.period_month,
+      b.branch_name || ' (' || b.branch_id || ')' AS branch,
+      b.state AS county,
+      f.gross_written_premium,
+      f.incurred_claims_amount,
+      f.premium_received,
+      f.policies_written,
+      f.claims_count
+  FROM mart.fct_finance AS f
+  INNER JOIN mart.dim_branches AS b
+      ON f.branch_id = b.branch_id
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+uuid: 216d1935-ae6c-5061-b2ab-5aa282a9ea78
+metrics:
+- metric_name: written_premium
+  verbose_name: Written premium
+  metric_type: null
+  expression: SUM(gross_written_premium)
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: incurred_claims
+  verbose_name: Incurred claims
+  metric_type: null
+  expression: SUM(incurred_claims_amount)
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: loss_ratio
+  verbose_name: Loss ratio
+  metric_type: null
+  expression: SUM(incurred_claims_amount) / NULLIF(SUM(gross_written_premium), 0)
+  description: Total claims divided by total premium. Do not average the monthly loss_ratio column in fct_finance.
+  d3format: .0%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: claims
+  verbose_name: Claims
+  metric_type: null
+  expression: SUM(claims_count)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: policies
+  verbose_name: Policies written
+  metric_type: null
+  expression: SUM(policies_written)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: period_month
+  verbose_name: Month
+  is_dttm: true
+  is_active: true
+  type: TIMESTAMP
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: branch
+  verbose_name: Branch
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: county
+  verbose_name: County
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: gross_written_premium
+  verbose_name: Gross written premium
+  is_dttm: false
+  is_active: true
+  type: DECIMAL
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: incurred_claims_amount
+  verbose_name: Incurred claims
+  is_dttm: false
+  is_active: true
+  type: DECIMAL
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: premium_received
+  verbose_name: Premium received
+  is_dttm: false
+  is_active: true
+  type: DECIMAL
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: policies_written
+  verbose_name: Policies written
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: claims_count
+  verbose_name: Claims
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 1f2bef08-d2bc-5082-9d91-d4bd9122f3ac

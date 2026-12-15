@@ -1,0 +1,38 @@
+slice_name: Branch summary
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  viz_type: table
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: period_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  query_mode: aggregate
+  groupby:
+  - branch
+  metrics:
+  - policies
+  - written_premium
+  - claims
+  - incurred_claims
+  - loss_ratio
+  all_columns: []
+  percent_metrics: []
+  order_by_cols: []
+  timeseries_limit_metric: written_premium
+  order_desc: true
+  row_limit: 100
+  server_page_length: 20
+  show_cell_bars: false
+  color_pn: false
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: ae9e04d8-9e4a-5164-9d40-f0ac3806cde0
+version: 1.0.0
+dataset_uuid: 216d1935-ae6c-5061-b2ab-5aa282a9ea78

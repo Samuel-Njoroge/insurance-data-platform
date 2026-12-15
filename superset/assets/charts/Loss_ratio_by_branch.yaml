@@ -1,0 +1,36 @@
+slice_name: Loss ratio by branch
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: period_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  x_axis: branch
+  metrics:
+  - loss_ratio
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: loss_ratio
+  x_axis_sort_asc: true
+  row_limit: 50
+  show_legend: false
+  show_value: true
+  rich_tooltip: true
+  y_axis_format: .0%
+  color_scheme: coverhouse
+  truncateYAxis: false
+  y_axis_bounds:
+  - 0
+  - null
+query_context: null
+cache_timeout: null
+uuid: a6120ebc-12c3-5c46-98bd-a9e994495b5d
+version: 1.0.0
+dataset_uuid: 216d1935-ae6c-5061-b2ab-5aa282a9ea78

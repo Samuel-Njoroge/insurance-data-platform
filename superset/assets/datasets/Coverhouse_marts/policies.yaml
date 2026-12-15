@@ -1,0 +1,162 @@
+table_name: policies
+main_dttm_col: issue_date
+description: One row per policy, from fct_policies.
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: mart
+sql: |
+  SELECT
+      p.policy_id,
+      p.issue_date,
+      p.expiry_date,
+      p.policy_status,
+      p.is_active_policy,
+      p.is_expired,
+      p.premium_amount,
+      pr.product_type AS product,
+      b.branch_name || ' (' || b.branch_id || ')' AS branch
+  FROM mart.fct_policies AS p
+  INNER JOIN mart.dim_branches AS b
+      ON p.branch_id = b.branch_id
+  INNER JOIN mart.dim_products AS pr
+      ON p.product_id = pr.product_id
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+uuid: 4a20b35f-fbc2-54ec-b944-e2a59a861d40
+metrics:
+- metric_name: active_policies
+  verbose_name: Active policies
+  metric_type: null
+  expression: SUM(is_active_policy)
+  description: Policies with status Active in the source system, whatever their expiry date.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: policies
+  verbose_name: Policies
+  metric_type: null
+  expression: COUNT(*)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: policy_id
+  verbose_name: Policy
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: issue_date
+  verbose_name: Issue date
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: expiry_date
+  verbose_name: Expiry date
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: policy_status
+  verbose_name: Status
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: is_active_policy
+  verbose_name: Active status
+  is_dttm: false
+  is_active: true
+  type: INTEGER
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: is_expired
+  verbose_name: Past expiry date
+  is_dttm: false
+  is_active: true
+  type: INTEGER
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: premium_amount
+  verbose_name: Premium
+  is_dttm: false
+  is_active: true
+  type: DECIMAL
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: product
+  verbose_name: Product
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: branch
+  verbose_name: Branch
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 1f2bef08-d2bc-5082-9d91-d4bd9122f3ac

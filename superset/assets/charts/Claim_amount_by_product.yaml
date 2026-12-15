@@ -1,0 +1,39 @@
+slice_name: Claim amount by product
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: claim_date
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  x_axis: product
+  metrics:
+  - claim_amount
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: claim_amount
+  x_axis_sort_asc: true
+  row_limit: 50
+  show_legend: false
+  show_value: true
+  rich_tooltip: true
+  y_axis_format: .3s
+  color_scheme: coverhouse
+  truncateYAxis: false
+  y_axis_bounds:
+  - 0
+  - null
+  currency_format:
+    symbol: KES
+    symbolPosition: prefix
+query_context: null
+cache_timeout: null
+uuid: 922a20d3-b3e0-5082-9241-23dc623a1caf
+version: 1.0.0
+dataset_uuid: f262ac52-6db3-5fa0-bc93-4f7c9fd4ab14

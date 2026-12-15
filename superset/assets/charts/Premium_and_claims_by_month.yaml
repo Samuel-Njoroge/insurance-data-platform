@@ -1,0 +1,45 @@
+slice_name: Premium and claims by month
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  viz_type: echarts_timeseries_line
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: period_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  x_axis: period_month
+  time_grain_sqla: P1M
+  metrics:
+  - written_premium
+  - incurred_claims
+  groupby: []
+  row_limit: 10000
+  color_scheme: coverhouse
+  show_legend: true
+  legendType: scroll
+  legendOrientation: top
+  rich_tooltip: true
+  y_axis_format: ~s
+  currency_format:
+    symbol: KES
+    symbolPosition: prefix
+  x_axis_time_format: '%b %Y'
+  seriesType: line
+  resample_rule: 1MS
+  resample_method: zerofill
+  markerEnabled: false
+  truncateYAxis: false
+  y_axis_bounds:
+  - 0
+  - null
+  tooltipTimeFormat: '%b %Y'
+query_context: null
+cache_timeout: null
+uuid: 1d9e3cd9-0463-55fc-99e3-49030ede17de
+version: 1.0.0
+dataset_uuid: 216d1935-ae6c-5061-b2ab-5aa282a9ea78

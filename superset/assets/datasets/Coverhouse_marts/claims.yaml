@@ -1,0 +1,162 @@
+table_name: claims
+main_dttm_col: claim_date
+description: One row per claim, from fct_claims.
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: mart
+sql: |
+  SELECT
+      c.claim_id,
+      c.claim_date,
+      c.claim_status,
+      c.cause_of_loss,
+      c.claim_amount,
+      c.total_settled_amount,
+      c.days_to_settle,
+      pr.product_type AS product,
+      b.branch_name || ' (' || b.branch_id || ')' AS branch
+  FROM mart.fct_claims AS c
+  INNER JOIN mart.dim_branches AS b
+      ON c.branch_id = b.branch_id
+  INNER JOIN mart.dim_products AS pr
+      ON c.product_id = pr.product_id
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+uuid: f262ac52-6db3-5fa0-bc93-4f7c9fd4ab14
+metrics:
+- metric_name: claim_amount
+  verbose_name: Claim amount
+  metric_type: null
+  expression: SUM(claim_amount)
+  description: null
+  d3format: ',.0f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: claims
+  verbose_name: Claims
+  metric_type: null
+  expression: COUNT(*)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: claim_id
+  verbose_name: Claim
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: claim_date
+  verbose_name: Claim date
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: claim_status
+  verbose_name: Status
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: cause_of_loss
+  verbose_name: Cause of loss
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: claim_amount
+  verbose_name: Claim amount
+  is_dttm: false
+  is_active: true
+  type: DECIMAL
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: total_settled_amount
+  verbose_name: Settled amount
+  is_dttm: false
+  is_active: true
+  type: DECIMAL
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: days_to_settle
+  verbose_name: Days to settle
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: product
+  verbose_name: Product
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: branch
+  verbose_name: Branch
+  is_dttm: false
+  is_active: true
+  type: VARCHAR
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 1f2bef08-d2bc-5082-9d91-d4bd9122f3ac

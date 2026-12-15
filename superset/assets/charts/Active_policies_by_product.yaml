@@ -1,0 +1,36 @@
+slice_name: Active policies by product
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: issue_date
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+  extra_form_data: {}
+  x_axis: product
+  metrics:
+  - active_policies
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: active_policies
+  x_axis_sort_asc: true
+  row_limit: 50
+  show_legend: false
+  show_value: true
+  rich_tooltip: true
+  y_axis_format: ',d'
+  color_scheme: coverhouse
+  truncateYAxis: false
+  y_axis_bounds:
+  - 0
+  - null
+query_context: null
+cache_timeout: null
+uuid: e0b9e67d-ebc9-5a7b-ae6c-e6dee519185c
+version: 1.0.0
+dataset_uuid: 4a20b35f-fbc2-54ec-b944-e2a59a861d40
