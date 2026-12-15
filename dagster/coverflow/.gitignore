@@ -201,3 +201,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dagster run history and logs, kept in DAGSTER_HOME
+deployment/*
+!deployment/dagster.yaml
+!deployment/workspace.yml
