@@ -1,0 +1,9 @@
+# Superset has its own virtual environment (superset/.venv) because it needs older
+# versions of SQLAlchemy and sqlglot than Dagster and dlt use.
+-c constraints.txt
+apache-superset==6.1.0
+duckdb-engine==0.17.0
+# Match the DuckDB version in the repository's main requirements.txt.
+duckdb==1.5.5
+# Needed by the superset command, but missing from its own requirements.
+rich
