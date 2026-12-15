@@ -1,4 +1,4 @@
-"""Raw tables, loaded from CSV files by dlt."""
+"""Raw tables, loaded by dlt from CSV files in a folder or a bucket."""
 
 import dagster as dg
 from dagster_dlt import DagsterDltResource, DagsterDltTranslator, dlt_assets
@@ -20,8 +20,9 @@ class RawTableTranslator(DagsterDltTranslator):
         )
 
 
-def source_for(tables: list[str], directory=dlt_pipeline.DEFAULT_INPUT_DIR, window=None):
-    return dlt_pipeline.csv_source(directory, window).with_resources(*(f"raw_{table}" for table in tables))
+def source_for(tables: list[str], location: str | None = None, window=None):
+    location = location or dlt_pipeline.default_source_files()
+    return dlt_pipeline.csv_source(location, window).with_resources(*(f"raw_{table}" for table in tables))
 
 
 @dlt_assets(
@@ -33,7 +34,7 @@ def source_for(tables: list[str], directory=dlt_pipeline.DEFAULT_INPUT_DIR, wind
 )
 def reference_tables(context: dg.AssetExecutionContext, dlt: DagsterDltResource, source_files: SourceFilesResource):
     """Small tables, replaced in full on every run."""
-    yield from dlt.run(context=context, dlt_source=source_for(REFERENCE_TABLES, source_files.path))
+    yield from dlt.run(context=context, dlt_source=source_for(REFERENCE_TABLES, source_files.location))
 
 
 class TransactionLoadConfig(dg.Config):
@@ -69,6 +70,6 @@ def transaction_tables(
     window = context.partition_time_window
     yield from dlt.run(
         context=context,
-        dlt_source=source_for(TRANSACTION_TABLES, source_files.path, (window.start, window.end)),
+        dlt_source=source_for(TRANSACTION_TABLES, source_files.location, (window.start, window.end)),
         refresh="drop_data" if config.full_refresh else None,
     )

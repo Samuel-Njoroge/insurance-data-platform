@@ -33,15 +33,15 @@ def source_files_changed(context: dg.SensorEvaluationContext, source_files: Sour
     every month, which also removes rows that are no longer in the file.
     """
     tables = REFERENCE_TABLES + TRANSACTION_TABLES
-    missing = [table for table in tables if not source_files.file(table).is_file()]
+    versions = source_files.files.versions()
+    missing = [table for table in tables if table not in versions]
     if missing:
         return dg.SkipReason(f"Waiting for missing files: {', '.join(missing)}")
 
-    stats = {table: source_files.file(table).stat() for table in tables}
-    if time.time() - max(stat.st_mtime for stat in stats.values()) < SETTLE_SECONDS:
+    if time.time() - max(versions[table].modified for table in tables) < SETTLE_SECONDS:
         return dg.SkipReason("Files changed moments ago; waiting for them to settle.")
 
-    current = {table: [stat.st_mtime_ns, stat.st_size] for table, stat in stats.items()}
+    current = {table: [versions[table].size, versions[table].tag] for table in tables}
     previous = json.loads(context.cursor) if context.cursor else {}
     changed = {table for table in tables if current[table] != previous.get(table)}
     if not changed:

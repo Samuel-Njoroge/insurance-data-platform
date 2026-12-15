@@ -351,7 +351,8 @@ GitHub Actions runs [.github/workflows/ci.yml](.github/workflows/ci.yml) on ever
 pull request and every push to `main`. It builds the whole platform from the CSV files
 in `ingestion/data/raw`, in a new database:
 
-1. Loads the raw tables with dlt.
+1. Loads the raw tables with dlt from the local folder, then uploads the files to a
+   RustFS service and reloads every table from the bucket.
 2. Builds and tests every dbt model.
 3. Checks the Dagster definitions and runs the Dagster tests.
 4. Runs the `publish_marts` job, then checks every Superset dataset against its output.
@@ -376,48 +377,46 @@ run `python superset/check_datasets.py` after `publish_marts`.
 
 ## Getting Started
 
-## Clone the repository
+You need Python 3.12, plus Docker if the source files are kept in RustFS.
+
+### Install
 
 ```bash
-git clone https://github.com/your-org/insurance-analytics-platform.git
-cd insurance-analytics-platform
+git clone https://github.com/Samuel-Njoroge/insurance-data-platform.git
+cd insurance-data-platform
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
 ```
 
-## Install dependencies
+Superset installs itself into `superset/.venv` the first time it starts.
+
+### Start everything
 
 ```bash
-pip install -r requirements.txt
+make up
 ```
 
-## Initialize dbt
+| Service | Address |
+|---|---|
+| Dagster | http://localhost:3000 |
+| Superset | http://localhost:8088, user `admin`, password in `superset/.env` |
+| RustFS (only with the source files in it) | http://127.0.0.1:9001/rustfs/console/ |
 
-```bash
-dbt deps
-dbt debug
-dbt build
-```
+Then, in Dagster, run `ingest_reference` and `ingest_transactions` with every partition
+selected. The staging, intermediate, mart and publish jobs follow by themselves, and the
+**Executive overview** dashboard in Superset shows the result.
 
-## Start Dagster
+| Command | What it does |
+|---|---|
+| `make up` | Starts Dagster and Superset, and RustFS if the source files are in it |
+| `make up-storage` | Also moves the source files to RustFS ([storage/README.md](storage/README.md)) |
+| `make status` | Shows what is running, its address and its memory |
+| `make logs` | Follows the logs. One service: `tools/platform.sh logs dagster` |
+| `make down` | Stops everything. Data is kept |
 
-```bash
-dagster/start.sh
-```
-
-See [dagster/README.md](dagster/README.md).
-
-## Run Great Expectations
-
-```bash
-great_expectations checkpoint run insurance_checkpoint
-```
-
-## Launch Apache Superset
-
-```bash
-superset/start.sh
-```
-
-See [superset/README.md](superset/README.md).
+Logs are in `.run/logs`. Each service can also be started on its own with its
+`start.sh`: see [dagster/README.md](dagster/README.md) and
+[superset/README.md](superset/README.md).
 
 
 ## Key Benefits

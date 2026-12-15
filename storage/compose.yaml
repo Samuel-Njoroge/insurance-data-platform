@@ -1,0 +1,25 @@
+# RustFS: S3-compatible storage for the source files. Start it with storage/start.sh,
+# which also creates the keys in the repository's .env file.
+name: coverhouse-storage
+
+services:
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${AWS_ACCESS_KEY_ID:?run storage/start.sh to create the keys}
+      RUSTFS_SECRET_KEY: ${AWS_SECRET_ACCESS_KEY:?run storage/start.sh to create the keys}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9000:9000" # S3 API
+      - "127.0.0.1:9001:9001" # web console, at /rustfs/console/
+    volumes:
+      - files:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  files:
