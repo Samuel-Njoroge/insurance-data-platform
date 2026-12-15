@@ -31,9 +31,10 @@ SELECT
     agtp.total_premium_sold,
     agtp.avg_premium_per_policy,
     ROUND(
-        agtp.total_premium_sold * COALESCE(ag.commission_pct, 0),
+        -- commission_pct is a percentage: 7.5 means 7.5%.
+        agtp.total_premium_sold * COALESCE(ag.commission_pct, 0) / 100.0,
         2
-    ) AS estimated_commission
+    )::DECIMAL(18, 2) AS estimated_commission
 FROM agent_policies agtp
 LEFT JOIN agents ag
     ON agtp.agent_id = ag.agent_id

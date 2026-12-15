@@ -99,7 +99,7 @@ Table: agent
 | license_number | varchar | Licensing number |
 | phone_number | varchar | Contact number |
 | branch_id | varchar | Branch association |
-| commission_rate | decimal | Agent commission rate |
+| commission_rate | decimal | Agent commission rate, as a percentage (7.5 means 7.5%) |
 | is_active | boolean | Active status |
 
 ### 4.4 Branch / Region Dimension
