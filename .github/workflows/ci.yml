@@ -18,6 +18,25 @@ jobs:
     name: Load, build and publish
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # S3-compatible storage for the source files, as storage/start.sh runs it locally.
+    services:
+      rustfs:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_ACCESS_KEY: ci-access-key
+          RUSTFS_SECRET_KEY: ci-secret-key-only-for-ci
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -fs http://localhost:9000/health"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      AWS_ENDPOINT_URL: http://127.0.0.1:9000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ci-access-key
+      AWS_SECRET_ACCESS_KEY: ci-secret-key-only-for-ci
     steps:
       - uses: actions/checkout@v6
 
@@ -31,10 +50,21 @@ jobs:
         run: pip install -r requirements.txt
 
       # Build from the CSV files in the repository, never from a committed database.
-      - name: Load the raw tables with dlt
+      - name: Load the raw tables from the local folder
         run: |
           rm -f dbt/coverhouse/dev.duckdb
-          python dlt/pipeline.py
+          python dlt/pipeline.py --source-files ingestion/data/raw
+
+      - name: Upload the CSV files to RustFS
+        run: python storage/upload.py
+        env:
+          SOURCE_FILES_URL: s3://coverhouse/raw
+
+      # Reload everything from the bucket, so the steps after this use its data.
+      - name: Load the raw tables from RustFS
+        run: python dlt/pipeline.py --full-refresh
+        env:
+          SOURCE_FILES_URL: s3://coverhouse/raw
 
       - name: Build and test the dbt models
         working-directory: dbt/coverhouse

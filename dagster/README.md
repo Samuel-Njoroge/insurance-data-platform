@@ -51,7 +51,7 @@ from the asset graph instead of from a job doesn't start the next layer.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `source_files_changed` | Sensor | Off | Reloads the tables whose CSV files changed |
+| `source_files_changed` | Sensor | Off | Reloads the tables whose CSV files changed, in the folder or the bucket |
 | `daily_reference_load` | Schedule | Off | Runs `ingest_reference` at 06:00 Nairobi time |
 | `daily_transactions_load` | Schedule | Off | Loads this month and last month at 06:00 Nairobi time |
 | `build_staging_after_ingest` | Sensor | On | Starts `build_staging` |

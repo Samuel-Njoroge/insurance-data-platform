@@ -52,7 +52,7 @@ def test_sensor_requests_only_changed_files(tmp_path):
         file = tmp_path / f"{table}.csv"
         file.write_text("id\n")
         os.utime(file, (long_ago, long_ago))
-    files = SourceFilesResource(directory=str(tmp_path))
+    files = SourceFilesResource(location=str(tmp_path))
 
     first = source_files_changed(dg.build_sensor_context(), source_files=files)
     assert [request.job_name for request in first.run_requests] == ["ingest_reference", "ingest_transactions"]
@@ -63,3 +63,21 @@ def test_sensor_requests_only_changed_files(tmp_path):
 
     third = source_files_changed(dg.build_sensor_context(cursor=second.cursor), source_files=files)
     assert isinstance(third, dg.SkipReason)
+
+
+def test_defining_the_source_reads_no_files(monkeypatch):
+    # Dagster defines the source when it loads, so this must work while storage is down.
+    monkeypatch.setenv("AWS_ENDPOINT_URL", "http://127.0.0.1:9")
+    source = dlt_pipeline.csv_source("s3://unreachable-bucket/raw")
+    assert sorted(source.resources) == sorted(f"raw_{table}" for table in dlt_pipeline.TABLES)
+
+
+def test_source_files_report_present_files_and_changes(tmp_path):
+    (tmp_path / "claims.csv").write_text("claim_id\n1\n")
+    files = dlt_pipeline.SourceFiles(tmp_path)
+    assert files.missing(["claims", "payments"]) == ["payments"]
+    before = files.versions()["claims"]
+    (tmp_path / "claims.csv").write_text("claim_id\n1\n2\n")
+    assert files.versions()["claims"] != before
+    with files.open("claims") as csv_file:
+        assert csv_file.read() == "claim_id\n1\n2\n"

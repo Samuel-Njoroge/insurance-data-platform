@@ -4,6 +4,9 @@
 `ingestion/data/raw` into the `raw` schema of `dbt/coverhouse/dev.duckdb`.
 Each file becomes one table: `claims.csv` loads into `raw.raw_claims`.
 
+The files can also be read from S3-compatible storage, such as the local RustFS
+service: see [storage/README.md](../storage/README.md).
+
 ## Load the data
 
 From the repository root, with the virtual environment active:
@@ -46,8 +49,8 @@ python dlt/pipeline.py --full-refresh
 Types are set in `pipeline.py`. Columns not listed there load as text. A value
 that doesn't fit its type fails the load and leaves the existing tables as they were.
 
-To add a table, put its CSV file in `ingestion/data/raw` and add its name and
-primary key to `TABLES`.
+To add a table, put its CSV file in `ingestion/data/raw`, or in the bucket, and add
+its name and primary key to `TABLES`.
 
 ## Inspect a load
 
