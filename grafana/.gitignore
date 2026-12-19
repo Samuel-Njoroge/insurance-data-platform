@@ -1,0 +1,4 @@
+data/
+.env
+# Written by start.sh from .env, because it can hold the Slack webhook URL.
+provisioning/alerting/contact-points.yaml

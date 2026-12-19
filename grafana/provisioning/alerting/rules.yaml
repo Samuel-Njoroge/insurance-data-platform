@@ -1,0 +1,192 @@
+# Alert rules on the pipeline history in monitoring.db. Each query returns one row per
+# job or check, so each one alerts and resolves on its own. Notifications go to Slack
+# when GRAFANA_SLACK_WEBHOOK_URL is set in grafana/.env; see grafana/README.md.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Pipeline
+    folder: Coverhouse
+    interval: 1m
+    rules:
+      - uid: job-failed
+        title: A pipeline job failed
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: monitoring
+            model:
+              refId: A
+              queryType: table
+              queryText: |
+                SELECT job_name, COALESCE(failed_step, '') AS failed_step,
+                       CASE WHEN status = 'FAILURE' THEN 1 ELSE 0 END AS failed
+                FROM runs AS r
+                WHERE started_at = (SELECT MAX(started_at) FROM runs WHERE job_name = r.job_name)
+              rawQueryText: ""
+              timeColumns: []
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job_name }} failed at step {{ $labels.failed_step }}"
+          description: >-
+            The latest run of {{ $labels.job_name }} failed, so the layers after it didn't run.
+            The reason is on the Pipeline health dashboard, under Recent failures, and in Dagster.
+            This resolves when the job next succeeds.
+          runbook_url: http://localhost:3000/runs
+
+      - uid: check-failing
+        title: A data check is failing
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: monitoring
+            model:
+              refId: A
+              queryType: table
+              queryText: |
+                SELECT asset_key, check_name, severity, 1 - passed AS failing
+                FROM check_results AS c
+                WHERE event_id = (
+                  SELECT MAX(event_id) FROM check_results
+                  WHERE asset_key = c.asset_key AND check_name = c.check_name
+                )
+              rawQueryText: ""
+              timeColumns: []
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.check_name }} is failing on {{ $labels.asset_key }}"
+          description: >-
+            The latest result of this {{ $labels.severity }} check failed. ERROR checks also
+            stop the run; WARN checks only report. This resolves when the check next passes.
+
+      - uid: run-stuck
+        title: A run has been going for over an hour
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: monitoring
+            model:
+              refId: A
+              queryType: table
+              queryText: |
+                SELECT job_name, run_id, (strftime('%s', 'now') - started_at) / 60.0 AS minutes
+                FROM runs
+                WHERE status IN ('STARTING', 'STARTED')
+              rawQueryText: ""
+              timeColumns: []
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [60] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job_name }} has been running for over an hour"
+          description: >-
+            Runs normally take minutes. The run may be waiting on a DuckDB lock, for example
+            from DBeaver, or be stuck. Check it in Dagster: http://localhost:3000/runs/{{ $labels.run_id }}
+
+      - uid: monitoring-stopped
+        title: Dagster has stopped recording
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: monitoring
+            model:
+              refId: A
+              queryType: table
+              queryText: |
+                SELECT (strftime('%s', 'now') - recorded_at) / 60.0 AS minutes_since_heartbeat
+                FROM heartbeat
+              rawQueryText: ""
+              timeColumns: []
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Dagster hasn't recorded anything for over 15 minutes
+          description: >-
+            The record_monitoring sensor runs every 30 seconds while Dagster is up. Dagster,
+            its daemon or the sensor has stopped, so no jobs, schedules or sensors are running.
+            Check with `make status`.
+
+      - uid: raw-data-stale
+        title: Raw data hasn't loaded for over a day
+        condition: B
+        # Paused until loads run on a schedule; until then loads are started by hand.
+        isPaused: true
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: monitoring
+            model:
+              refId: A
+              queryType: table
+              queryText: |
+                SELECT (strftime('%s', 'now') - MAX(ended_at)) / 3600.0 AS hours_since_load
+                FROM runs
+                WHERE job_name LIKE 'ingest%' AND status = 'SUCCESS'
+              rawQueryText: ""
+              timeColumns: []
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [26] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: No raw data has loaded successfully for over 26 hours
+          description: >-
+            The daily loads may be switched off, failing, or have no new files to load.

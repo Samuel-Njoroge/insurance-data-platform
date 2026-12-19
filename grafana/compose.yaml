@@ -1,0 +1,39 @@
+# Grafana: pipeline health dashboards and alerts. Start it with grafana/start.sh, or
+# with everything else through `make up`.
+name: coverhouse-monitoring
+
+services:
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run grafana/start.sh to create it}
+      GF_SERVER_ROOT_URL: http://localhost:3001
+      # Installed before Grafana starts serving, so the health check waits for it.
+      # It is downloaded once and kept in the grafana volume.
+      GF_PLUGINS_PREINSTALL_SYNC: frser-sqlite-datasource@4.1.3
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/pipeline-health.json
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+      # monitoring.db, written by Dagster. Grafana only reads it.
+      - ./data:/var/lib/monitoring:ro
+      - grafana:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      # The first start downloads the SQLite plugin (about 80 MB).
+      start_period: 15m
+      start_interval: 5s
+    restart: unless-stopped
+
+volumes:
+  grafana:

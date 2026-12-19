@@ -1,0 +1,801 @@
+{
+  "uid": "pipeline-health",
+  "title": "Pipeline health",
+  "description": "Runs, checks and loads of the Coverhouse pipeline, recorded by Dagster's record_monitoring sensor.",
+  "tags": [
+    "coverhouse"
+  ],
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "schemaVersion": 41,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Jobs failing now",
+      "description": "Jobs whose latest run failed. The layers after a failed job don't run.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT COUNT(*) AS failing FROM (SELECT * FROM runs AS r WHERE started_at = (SELECT MAX(started_at) FROM runs WHERE job_name = r.job_name)) WHERE status = 'FAILURE'",
+          "rawQueryText": "SELECT COUNT(*) AS failing FROM (SELECT * FROM runs AS r WHERE started_at = (SELECT MAX(started_at) FROM runs WHERE job_name = r.job_name)) WHERE status = 'FAILURE'",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "\u2013",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1f8a4c",
+                "value": null
+              },
+              {
+                "color": "#c83b3b",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Checks failing now",
+      "description": "dbt tests and Dagster checks whose latest result failed.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT COUNT(*) AS failing FROM (SELECT * FROM check_results AS c WHERE event_id = (SELECT MAX(event_id) FROM check_results WHERE asset_key = c.asset_key AND check_name = c.check_name)) WHERE passed = 0",
+          "rawQueryText": "SELECT COUNT(*) AS failing FROM (SELECT * FROM check_results AS c WHERE event_id = (SELECT MAX(event_id) FROM check_results WHERE asset_key = c.asset_key AND check_name = c.check_name)) WHERE passed = 0",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "\u2013",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1f8a4c",
+                "value": null
+              },
+              {
+                "color": "#e08a1e",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Since the last raw load",
+      "description": "Time since an ingest job last succeeded.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT (strftime('%s','now') - MAX(ended_at)) AS seconds FROM runs WHERE job_name LIKE 'ingest%' AND status = 'SUCCESS'",
+          "rawQueryText": "SELECT (strftime('%s','now') - MAX(ended_at)) AS seconds FROM runs WHERE job_name LIKE 'ingest%' AND status = 'SUCCESS'",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "noValue": "\u2013",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1f8a4c",
+                "value": null
+              },
+              {
+                "color": "#e08a1e",
+                "value": 93600
+              },
+              {
+                "color": "#c83b3b",
+                "value": 180000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Runs that succeeded",
+      "description": "Share of finished runs in the selected time range that succeeded.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT 100.0 * SUM(status = 'SUCCESS') / COUNT(*) AS success_rate FROM runs WHERE status IN ('SUCCESS', 'FAILURE') AND started_at BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT 100.0 * SUM(status = 'SUCCESS') / COUNT(*) AS success_rate FROM runs WHERE status IN ('SUCCESS', 'FAILURE') AND started_at BETWEEN $__from / 1000 AND $__to / 1000",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "noValue": "\u2013",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#c83b3b",
+                "value": null
+              },
+              {
+                "color": "#e08a1e",
+                "value": 90
+              },
+              {
+                "color": "#1f8a4c",
+                "value": 99.9
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Latest run of each job",
+      "description": "One row per job, in the order the layers run.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT job_name AS Job, status AS Status, ended_at * 1000 AS Finished, ROUND(duration_seconds) AS \"Seconds\", partitions AS Partitions FROM (SELECT * FROM runs AS r WHERE started_at = (SELECT MAX(started_at) FROM runs WHERE job_name = r.job_name)) ORDER BY started_at",
+          "rawQueryText": "SELECT job_name AS Job, status AS Status, ended_at * 1000 AS Finished, ROUND(duration_seconds) AS \"Seconds\", partitions AS Partitions FROM (SELECT * FROM runs AS r WHERE started_at = (SELECT MAX(started_at) FROM runs WHERE job_name = r.job_name)) ORDER BY started_at",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "SUCCESS": {
+                        "text": "Succeeded",
+                        "color": "#1f8a4c",
+                        "index": 0
+                      },
+                      "FAILURE": {
+                        "text": "Failed",
+                        "color": "#c83b3b",
+                        "index": 1
+                      },
+                      "STARTED": {
+                        "text": "Running",
+                        "color": "#257de0",
+                        "index": 2
+                      },
+                      "STARTING": {
+                        "text": "Starting",
+                        "color": "#257de0",
+                        "index": 3
+                      },
+                      "QUEUED": {
+                        "text": "Queued",
+                        "color": "#8a94a3",
+                        "index": 4
+                      },
+                      "CANCELED": {
+                        "text": "Canceled",
+                        "color": "#8a94a3",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Finished"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Recent failures",
+      "description": "Failed runs in the selected time range, newest first, with the reason.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT ended_at * 1000 AS Time, job_name AS Job, failed_step AS Step, error AS Reason FROM runs WHERE status = 'FAILURE' AND started_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY ended_at DESC LIMIT 50",
+          "rawQueryText": "SELECT ended_at * 1000 AS Time, job_name AS Job, failed_step AS Step, error AS Reason FROM runs WHERE status = 'FAILURE' AND started_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY ended_at DESC LIMIT 50",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Job"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reason"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Run duration by job",
+      "description": "How long each run took. A steady rise can mean growing data or a slow query.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT started_at AS time, job_name AS metric, duration_seconds AS value FROM runs WHERE duration_seconds IS NOT NULL AND started_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY started_at",
+          "rawQueryText": "SELECT started_at AS time, job_name AS metric, duration_seconds AS value FROM runs WHERE duration_seconds IS NOT NULL AND started_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY started_at",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "displayName": "${__field.labels.metric}",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 8,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "spanNulls": true,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Rows loaded per raw table",
+      "description": "Rows dlt loaded in each run. Incremental tables load only new and changed rows, so 0 is normal for them.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT materialized_at AS time, asset_key AS metric, rows_loaded AS value FROM loads WHERE layer = 'raw' AND rows_loaded IS NOT NULL AND materialized_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY materialized_at",
+          "rawQueryText": "SELECT materialized_at AS time, asset_key AS metric, rows_loaded AS value FROM loads WHERE layer = 'raw' AND rows_loaded IS NOT NULL AND materialized_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY materialized_at",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "displayName": "${__field.labels.metric}",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 8,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "spanNulls": true,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Checks failing now",
+      "description": "The latest result of each failing check. ERROR checks stop the run; WARN checks only report.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 14,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT asset_key AS Table_, check_name AS \"Check\", severity AS Severity, evaluated_at * 1000 AS Checked FROM (SELECT * FROM check_results AS c WHERE event_id = (SELECT MAX(event_id) FROM check_results WHERE asset_key = c.asset_key AND check_name = c.check_name)) WHERE passed = 0 ORDER BY severity, asset_key",
+          "rawQueryText": "SELECT asset_key AS Table_, check_name AS \"Check\", severity AS Severity, evaluated_at * 1000 AS Checked FROM (SELECT * FROM check_results AS c WHERE event_id = (SELECT MAX(event_id) FROM check_results WHERE asset_key = c.asset_key AND check_name = c.check_name)) WHERE passed = 0 ORDER BY severity, asset_key",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Checked"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Table_"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Table"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Check results by layer",
+      "description": "Latest result of every check, counted by the layer of the table it checks.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "monitoring"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 22,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "monitoring"
+          },
+          "queryText": "SELECT substr(asset_key, 1, instr(asset_key, '/') - 1) AS Layer, SUM(passed) AS Passed, SUM(1 - passed) AS Failed FROM (SELECT * FROM check_results AS c WHERE event_id = (SELECT MAX(event_id) FROM check_results WHERE asset_key = c.asset_key AND check_name = c.check_name)) GROUP BY Layer ORDER BY CASE Layer WHEN 'raw' THEN 1 WHEN 'staging' THEN 2 WHEN 'intermediate' THEN 3 WHEN 'mart' THEN 4 ELSE 5 END",
+          "rawQueryText": "SELECT substr(asset_key, 1, instr(asset_key, '/') - 1) AS Layer, SUM(passed) AS Passed, SUM(1 - passed) AS Failed FROM (SELECT * FROM check_results AS c WHERE event_id = (SELECT MAX(event_id) FROM check_results WHERE asset_key = c.asset_key AND check_name = c.check_name)) GROUP BY Layer ORDER BY CASE Layer WHEN 'raw' THEN 1 WHEN 'staging' THEN 2 WHEN 'intermediate' THEN 3 WHEN 'mart' THEN 4 ELSE 5 END",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Passed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1f8a4c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c83b3b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "stacking": "normal",
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "barWidth": 0.6,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "xTickLabelSpacing": 0
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Dagster",
+      "type": "link",
+      "url": "http://localhost:3000",
+      "targetBlank": true
+    },
+    {
+      "title": "Superset",
+      "type": "link",
+      "url": "http://localhost:8088",
+      "targetBlank": true
+    }
+  ]
+}
