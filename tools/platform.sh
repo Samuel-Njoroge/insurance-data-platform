@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Start, stop and check the local services: Dagster, Superset and, when the source
-# files are in RustFS, the storage service.
+# Start, stop and check the local services: Dagster, Superset, Grafana and, when the
+# source files are in RustFS, the storage service.
 #
 #   tools/platform.sh up [--storage]   start everything; --storage also moves the
 #                                      source files to RustFS (see storage/README.md)
@@ -57,6 +57,20 @@ storage_wanted() {
 
 storage_compose() {
   docker compose --env-file "$root/.env" -f "$root/storage/compose.yaml" "$@"
+}
+
+grafana_compose() {
+  docker compose --env-file "$root/grafana/.env" -f "$root/grafana/compose.yaml" "$@"
+}
+
+grafana_running() {
+  [ -f "$root/grafana/.env" ] && command -v docker >/dev/null &&
+    [ -n "$(grafana_compose ps --status running -q 2>/dev/null)" ]
+}
+
+container_memory() {
+  docker stats --no-stream --format '{{.MemUsage}}' "$1" 2>/dev/null |
+    awk '{ value = $1 + 0; if ($1 ~ /GiB/) value *= 1024; else if ($1 ~ /KiB/) value /= 1024; printf "%d MB", value }'
 }
 
 storage_running() {
@@ -134,6 +148,11 @@ up() {
   if storage_wanted "${1:-}"; then
     "$root/storage/start.sh"
   fi
+  if command -v docker >/dev/null; then
+    "$root/grafana/start.sh" || failed=1
+  else
+    echo "Docker isn't installed, so Grafana won't start. Dagster and Superset still do."
+  fi
   for name in "${services[@]}"; do
     start_service "$name" || failed=1
   done
@@ -152,6 +171,10 @@ down() {
   for name in "${services[@]}"; do
     stop_service "$name"
   done
+  if grafana_running; then
+    grafana_compose stop
+    echo "Stopped Grafana. Its history is kept."
+  fi
   if storage_running; then
     storage_compose stop
     echo "Stopped RustFS. Its files are kept."
@@ -168,10 +191,15 @@ status() {
       printf '%-10s %-9s\n' "$name" stopped
     fi
   done
+  if grafana_running; then
+    printf '%-10s %-9s %-24s %s\n' grafana running "http://localhost:3001" \
+      "$(container_memory coverhouse-monitoring-grafana-1)"
+  else
+    printf '%-10s %-9s\n' grafana stopped
+  fi
   if storage_running; then
     printf '%-10s %-9s %-24s %s\n' rustfs running "http://127.0.0.1:9000" \
-      "$(docker stats --no-stream --format '{{.MemUsage}}' coverhouse-storage-rustfs-1 2>/dev/null |
-        awk '{ value = $1 + 0; if ($1 ~ /GiB/) value *= 1024; else if ($1 ~ /KiB/) value /= 1024; printf "%d MB", value }')"
+      "$(container_memory coverhouse-storage-rustfs-1)"
   elif storage_wanted; then
     printf '%-10s %-9s\n' rustfs stopped
   fi

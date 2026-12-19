@@ -130,3 +130,23 @@ jobs:
           print(counts)
           sys.exit(0 if all(counts.values()) else 1)
           EOF
+
+  grafana:
+    name: Load the Grafana monitoring setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # The same script as on a developer's machine, with a fixed password and no Slack.
+      - name: Start Grafana
+        run: |
+          printf 'GRAFANA_ADMIN_PASSWORD=only-for-ci\nGRAFANA_SLACK_WEBHOOK_URL=\n' > grafana/.env
+          grafana/start.sh
+
+      - name: Check the data source, dashboard and alert rules
+        run: python3 grafana/check.py
+
+      - name: Show Grafana's log if a step failed
+        if: failure()
+        run: docker compose --env-file grafana/.env -f grafana/compose.yaml logs --tail 200

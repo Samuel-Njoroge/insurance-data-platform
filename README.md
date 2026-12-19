@@ -62,9 +62,8 @@ This platform centralizes, transforms, validates, and exposes trusted analytics 
 | Ingestion | dlt | Data ingestion |
 | Orchestration | Dagster | Pipeline scheduling and orchestration |
 | Transformation | dbt | SQL-based data transformation |
-| Data Quality | Great Expectations | Data validation and testing |
-| Monitoring   |  Grafana | Performance Visualization |
-| Monitoring  | Prometheus | Metrics Collection |
+| Data Quality | dbt tests, Dagster asset checks | Data validation and testing |
+| Monitoring | Grafana | Pipeline health dashboards and alerts |
 | Visualization | Apache Superset | Dashboards and business intelligence |
 
 
@@ -377,7 +376,7 @@ run `python superset/check_datasets.py` after `publish_marts`.
 
 ## Getting Started
 
-You need Python 3.12, plus Docker if the source files are kept in RustFS.
+You need Python 3.12 and Docker. Grafana and RustFS run in Docker.
 
 ### Install
 
@@ -400,6 +399,7 @@ make up
 |---|---|
 | Dagster | http://localhost:3000 |
 | Superset | http://localhost:8088, user `admin`, password in `superset/.env` |
+| Grafana (pipeline health and alerts) | http://localhost:3001, user `admin`, password in `grafana/.env` |
 | RustFS (only with the source files in it) | http://127.0.0.1:9001/rustfs/console/ |
 
 Then, in Dagster, run `ingest_reference` and `ingest_transactions` with every partition
@@ -408,15 +408,15 @@ selected. The staging, intermediate, mart and publish jobs follow by themselves,
 
 | Command | What it does |
 |---|---|
-| `make up` | Starts Dagster and Superset, and RustFS if the source files are in it |
+| `make up` | Starts Dagster, Superset and Grafana, and RustFS if the source files are in it |
 | `make up-storage` | Also moves the source files to RustFS ([storage/README.md](storage/README.md)) |
 | `make status` | Shows what is running, its address and its memory |
 | `make logs` | Follows the logs. One service: `tools/platform.sh logs dagster` |
 | `make down` | Stops everything. Data is kept |
 
 Logs are in `.run/logs`. Each service can also be started on its own with its
-`start.sh`: see [dagster/README.md](dagster/README.md) and
-[superset/README.md](superset/README.md).
+`start.sh`: see [dagster/README.md](dagster/README.md),
+[superset/README.md](superset/README.md) and [grafana/README.md](grafana/README.md).
 
 
 ## Key Benefits
