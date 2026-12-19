@@ -144,7 +144,29 @@ jobs:
           printf 'GRAFANA_ADMIN_PASSWORD=only-for-ci\nGRAFANA_SLACK_WEBHOOK_URL=\n' > grafana/.env
           grafana/start.sh
 
-      - name: Check the data source, dashboard and alert rules
+      # Once before Dagster has recorded anything, as on a new setup.
+      - name: Check the data source, dashboard and alert rules with no history
+        run: python3 grafana/check.py
+
+      - name: Add a sample of recorded history
+        run: |
+          python3 - <<'EOF'
+          import sqlite3, time
+          now = int(time.time())
+          db = sqlite3.connect("grafana/data/monitoring.db")
+          db.executemany("INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)", [
+              ("run-1", "ingest_reference", "SUCCESS", now - 600, now - 590, 10, None, None, now - 590),
+              ("run-2", "build_staging", "FAILURE", now - 580, now - 570, 10, "dbt_build",
+               "Database Error in model stg_claims", now - 570)])
+          db.executemany("INSERT INTO check_results VALUES (?, ?, ?, ?, ?, ?, ?)", [
+              (1, "run-1", "raw/raw_claims", "rows_match_source_file", 1, "ERROR", now - 590),
+              (2, "run-2", "staging/stg_claims", "not_null_stg_claims_claim_id", 0, "ERROR", now - 570)])
+          db.execute("INSERT INTO loads VALUES (1, 'run-1', 'raw/raw_claims', 'raw', ?, 180)", (now - 590,))
+          db.execute("INSERT OR REPLACE INTO heartbeat VALUES (1, ?)", (now,))
+          db.commit()
+          EOF
+
+      - name: Check the data source, dashboard and alert rules with history
         run: python3 grafana/check.py
 
       - name: Show Grafana's log if a step failed
