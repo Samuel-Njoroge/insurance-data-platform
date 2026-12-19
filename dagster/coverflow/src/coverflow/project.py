@@ -8,6 +8,8 @@ from types import ModuleType
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DBT_PROJECT_DIR = REPO_ROOT / "dbt" / "coverhouse"
 PUBLISHED_MARTS = REPO_ROOT / "superset" / "data" / "marts.duckdb"
+MONITORING_DB = REPO_ROOT / "grafana" / "data" / "monitoring.db"
+MONITORING_SCHEMA = REPO_ROOT / "grafana" / "schema.sql"
 
 
 def _load_dlt_pipeline() -> ModuleType:
