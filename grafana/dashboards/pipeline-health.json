@@ -528,7 +528,7 @@
           },
           "queryText": "SELECT started_at AS time, job_name AS metric, duration_seconds AS value FROM runs WHERE duration_seconds IS NOT NULL AND started_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY started_at",
           "rawQueryText": "SELECT started_at AS time, job_name AS metric, duration_seconds AS value FROM runs WHERE duration_seconds IS NOT NULL AND started_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY started_at",
-          "queryType": "time series",
+          "queryType": "table",
           "timeColumns": [
             "time"
           ]
@@ -562,7 +562,15 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "prepareTimeSeries",
+          "options": {
+            "format": "multi"
+          }
+        }
+      ]
     },
     {
       "id": 8,
@@ -588,7 +596,7 @@
           },
           "queryText": "SELECT materialized_at AS time, asset_key AS metric, rows_loaded AS value FROM loads WHERE layer = 'raw' AND rows_loaded IS NOT NULL AND materialized_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY materialized_at",
           "rawQueryText": "SELECT materialized_at AS time, asset_key AS metric, rows_loaded AS value FROM loads WHERE layer = 'raw' AND rows_loaded IS NOT NULL AND materialized_at BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY materialized_at",
-          "queryType": "time series",
+          "queryType": "table",
           "timeColumns": [
             "time"
           ]
@@ -622,7 +630,15 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "prepareTimeSeries",
+          "options": {
+            "format": "multi"
+          }
+        }
+      ]
     },
     {
       "id": 9,
