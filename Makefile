@@ -5,7 +5,7 @@
 help: ## List the commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-11s %s\n", $$1, $$2 }'
 
-up: ## Start Dagster and Superset, and RustFS if the source files are in it
+up: ## Start Dagster, Superset and Grafana, and RustFS if the source files are in it
 	@tools/platform.sh up
 
 up-storage: ## Start everything and load the source files from RustFS

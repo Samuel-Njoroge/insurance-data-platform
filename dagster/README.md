@@ -58,6 +58,7 @@ from the asset graph instead of from a job doesn't start the next layer.
 | `build_intermediate_after_build_staging` | Sensor | On | Starts `build_intermediate` |
 | `build_marts_after_build_intermediate` | Sensor | On | Starts `build_marts` |
 | `publish_marts_after_build_marts` | Sensor | On | Starts `publish_marts` |
+| `record_monitoring` | Sensor | On | Copies runs, check results and loads to `grafana/data/monitoring.db` every 30 seconds, for Grafana. Never starts a run |
 
 For hands-off updates, turn on `source_files_changed`. The schedules are for
 sources that don't arrive as files. Automation only runs while Dagster is running.
@@ -80,7 +81,8 @@ are no longer in the files, run `ingest_transactions` for every partition with
 | `defs/ingestion` | Raw table assets and row count checks |
 | `defs/transformation` | dbt assets |
 | `defs/publishing` | The copy of the marts for Superset |
+| `defs/monitoring` | The sensor that records pipeline history for Grafana |
 | `defs/automation` | Jobs, schedules and sensors |
-| `resources` | dbt, DuckDB and source file connections |
+| `resources` | dbt, DuckDB, source file and monitoring file connections |
 
 Run the tests from `dagster/coverflow` with `pytest`.
